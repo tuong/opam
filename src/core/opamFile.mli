@@ -361,6 +361,14 @@ module Dot_install: sig
   (** List of other files to install *)
   val misc: t -> (basename optional * filename) list
 
+  (** Constructor *)
+  val with_bin: t -> (basename optional * basename option) list -> t
+
+  (** Constructor *)
+  val with_lib: t -> (basename optional * basename option) list -> t
+
+  (** Constructor *)
+  val with_toplevel: t -> (basename optional * basename option) list -> t
 end
 
 (** .config files *)
@@ -491,6 +499,9 @@ module URL: sig
 
   (** Constructor *)
   val with_checksum: t -> string -> t
+
+  (** Constructor *)
+  val with_url: t -> address -> t
 
 end
 

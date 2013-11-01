@@ -287,6 +287,7 @@ module X = struct
     let checksum t = t.checksum
 
     let with_checksum t checksum = { t with checksum = Some checksum }
+    let with_url t url = { t with url }
 
   end
 
@@ -1114,6 +1115,10 @@ module X = struct
             Some (OpamFilename.Base.of_string (Filename.concat "man3" base))
           | _    -> dst
         ) t.man
+
+    let with_bin t bin = { t with bin }
+    let with_lib t lib = { t with lib }
+    let with_toplevel t toplevel = { t with toplevel }
 
     let s_lib      = "lib"
     let s_bin      = "bin"
