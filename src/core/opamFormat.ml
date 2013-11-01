@@ -250,8 +250,8 @@ let rec pretty_string_of_value ~simplify ~indent = function
   | Int i       -> Printf.sprintf "%d" i
   | Bool b      -> Printf.sprintf "%b" b
   | String s    ->
-    if not !OpamGlobals.compat_mode_1_0
-    && OpamMisc.starts_with ~prefix:"%{" s && OpamMisc.ends_with ~suffix:"}%" s then
+    if false (*not !OpamGlobals.compat_mode_1_0
+    && OpamMisc.starts_with ~prefix:"%{" s && OpamMisc.ends_with ~suffix:"}%" s*) then
       String.sub s 2 (String.length s - 4)
     else
       Printf.sprintf "%S" s
