@@ -1,13 +1,13 @@
 -include ../Makefile.config
 
-CUDF    = cudf-0.6.3
-CUDFMD5 = 40c4e2c50ea96d0c9e565db16d20639a
+CUDF    = cudf-v0.6.3
+CUDFMD5 = 2032050868dac5e7fbc1d91673820160
 
 EXTLIB    = extlib-1.5.3
 EXTLIBMD5 = 3de5f4e0a95fda7b2f3819c4a655b17c
 
 DOSE     = dose3-3.1.2
-DOSEMD5  = e98ff720fcc3873def46c85c6a980a1b
+DOSEMD5  = 9cb193f693d5522a420f76f086421b73
 
 CMDLINER    = cmdliner-0.9.3
 CMDLINERMD5 = d63dd3b03966d65fc242246859c831c7
@@ -30,7 +30,7 @@ clone: cudf.stamp extlib.stamp ocaml-re.stamp ocamlgraph.stamp dose.stamp cmdlin
 
 
 $(CUDF).tar.gz:
-	$(FETCH) https://gforge.inria.fr/frs/download.php/31910/$(CUDF).tar.gz
+	$(FETCH) https://gitlab.com/irill/cudf/-/archive/$(word 2, $(subst -, , $(CUDF)))/$(CUDF).tar.gz
 	$(MD5CHECK) $(CUDF).tar.gz $(CUDFMD5)
 
 cudf.stamp: $(CUDF).tar.gz
@@ -39,14 +39,24 @@ cudf.stamp: $(CUDF).tar.gz
 	mv $(CUDF) cudf
 	@touch $@
 
+extlib-git:
+	@if [ -e extlib ]; then \
+	  cd extlib; \
+	  git pull; \
+	else \
+	  git clone --depth 1 https://github.com/ygrek/ocaml-extlib.git extlib; \
+          cd extlib; \
+	  hash=3fd315e16d457aae24da22049fb5db940bb2229a ; git fetch --depth 1 origin $$hash && git checkout $$hash ; \
+	fi
+
 $(EXTLIB).tar.gz:
 	$(FETCH) http://ocaml-extlib.googlecode.com/files/$(EXTLIB).tar.gz
 	$(MD5CHECK) $(EXTLIB).tar.gz $(EXTLIBMD5)
 
-extlib.stamp: $(EXTLIB).tar.gz
-	tar xfz $(EXTLIB).tar.gz
-	rm -rf extlib
-	mv $(EXTLIB) extlib
+extlib.stamp: extlib-git
+	mv extlib extlib0
+	mv extlib0/extlib .
+	rm -rf extlib0
 	@touch $@
 
 dose3-git:
@@ -58,7 +68,7 @@ dose3-git:
 	fi
 
 $(DOSE).tar.gz:
-	$(FETCH) https://gforge.inria.fr/frs/download.php/31595/$(DOSE).tar.gz
+	$(FETCH) https://gitlab.com/irill/dose3/-/archive/$(word 2, $(subst -, , $(DOSE)))/$(DOSE).tar.gz
 	$(MD5CHECK) $(DOSE).tar.gz $(DOSEMD5)
 
 dose.stamp: $(DOSE).tar.gz
@@ -79,8 +89,7 @@ cmdliner.stamp: $(CMDLINER).tbz
 	@touch $@
 
 $(GRAPH).tar.gz:
-	# $(FETCH) http://ocamlgraph.lri.fr/download/$(GRAPH).tar.gz
-	$(FETCH) http://pkgs.fedoraproject.org/repo/pkgs/ocaml-ocamlgraph/$(GRAPH).tar.gz/$(GRAPHMD5)/$(GRAPH).tar.gz
+	$(FETCH) https://github.com/backtracking/ocamlgraph/releases/download/v$(word 2, $(subst -, , $(GRAPH)))/$(GRAPH).tar.gz
 	$(MD5CHECK) $(GRAPH).tar.gz $(GRAPHMD5)
 
 ocamlgraph.stamp: $(GRAPH).tar.gz
@@ -89,13 +98,21 @@ ocamlgraph.stamp: $(GRAPH).tar.gz
 	mv $(GRAPH) ocamlgraph
 	@touch $@
 
+ocaml-re-git:
+	@if [ -e ocaml-re ]; then \
+	  cd ocaml-re; \
+	  git pull; \
+	else \
+	  git clone --depth 1 https://github.com/ocaml/ocaml-re.git; \
+          cd ocaml-re; \
+	  hash=962c999ed4d470eda37f37e2edb65eafef262164 ; git fetch --depth 1 origin $$hash && git checkout $$hash ; \
+	fi
+
 $(RE).tar.gz:
 	$(FETCH) https://github.com/ocaml/ocaml-re/archive/$(RE).tar.gz
 	$(MD5CHECK) $(RE).tar.gz $(REMD5)
 
-ocaml-re.stamp: $(RE).tar.gz
-	tar xfz $(RE).tar.gz
-	mv ocaml-re-$(RE) ocaml-re
+ocaml-re.stamp: ocaml-re-git
 	@touch $@
 
 clean:
